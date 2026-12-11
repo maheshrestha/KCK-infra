@@ -5,12 +5,14 @@ import { NetworkStack } from "./stacks/network.stack";
 import { EcsClusterStack } from "./stacks/ecs-cluster.stack";
 import { DatabaseStack } from "./stacks/database.stack";
 import { EcsServiceStack } from "./stacks/ecs-service.stack";
-
+interface BackendInfraStackProps extends cdk.StackProps {
+  envName: string;
+}
 export class KckInfraStack extends cdk.Stack {
-  constructor(scope: Construct, id: string, props?: cdk.StackProps) {
+  constructor(scope: Construct, id: string, props?: BackendInfraStackProps) {
     super(scope, id, props);
 
-    const envName = "dev"; // TODO: Make this dynamic based on the environment (dev, staging, prod)
+    const envName = props?.envName || "dev";
 
     // 1. Create the Cognito User Pool
     const cognitoStack = new CognitoStack(this, "CognitoStack");
