@@ -38,6 +38,7 @@ export class KckInfraStack extends cdk.Stack {
       .unsafeUnwrap();
     const dbInstanceEndpointAddress = dbStack.db.dbInstanceEndpointAddress;
     const dbInstanceEndpointPort = dbStack.db.dbInstanceEndpointPort;
+
     const ecsService = new EcsService(this, id, {
       db: dbStack.db,
       envName,
@@ -46,7 +47,7 @@ export class KckInfraStack extends cdk.Stack {
       environment: {
         NODE_ENV: "production",
         PORT: "3000",
-        DATABASE_URL: `postgresql://${dbUsername}:${dbPassword}@${dbInstanceEndpointAddress}:${dbInstanceEndpointPort}/kitchen_coordination?sslmode=verify-full`,
+        DATABASE_URL: `postgresql://${dbUsername}:${dbPassword}@${dbInstanceEndpointAddress}:${dbInstanceEndpointPort}/${dbStack.databaseName}?sslmode=verify-full`,
         SQS_QUEUE_URL: "<SQS_QUEUE_URL>", // Replace with your SQS queue URL
         COGNITO_USER_POOL_ID: cognitoStack.userPool.userPoolId,
         COGNITO_CLIENT_ID: cognitoStack.userPoolClient.userPoolClientId,

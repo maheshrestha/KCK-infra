@@ -24,9 +24,12 @@ interface DatabaseProps {
 
 export class Database extends Construct {
   public readonly db: DatabaseInstance;
+  public readonly databaseName: string;
+
   constructor(scope: Construct, id: string, props: DatabaseProps) {
     super(scope, id);
     const { vpc, ags, envName } = props;
+    this.databaseName = `${envName}_kitchen_coordination`;
 
     // Create a managed Amazon RDS database instance.
     this.db = new DatabaseInstance(this, `${id}-Db-Instance`, {
@@ -50,7 +53,7 @@ export class Database extends Construct {
       },
 
       // Create the initial PostgreSQL database with this name.
-      databaseName: `${envName}_kitchen_coordination`,
+      databaseName: this.databaseName,
 
       // Generate a random master password and store the credentials
       // in AWS Secrets Manager under a managed secret.
