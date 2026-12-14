@@ -2,14 +2,15 @@ import * as cdk from "aws-cdk-lib/core";
 import { Construct } from "constructs";
 import * as cognito from "aws-cdk-lib/aws-cognito";
 
-export class CognitoStack extends Construct {
+export class Cognito extends Construct {
   public readonly userPool: cognito.UserPool;
   public readonly userPoolClient: cognito.UserPoolClient;
+
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id);
     // 1. Create the Cognito User Pool
-    this.userPool = new cognito.UserPool(this, "KckUserPool", {
-      userPoolName: "kck-user-pool",
+    this.userPool = new cognito.UserPool(this, `${id}-user-pool`, {
+      userPoolName: `${id}-user-pool`,
       selfSignUpEnabled: true, // Allows users to sign up themselves
       signInAliases: {
         email: true, // Users sign in with their email address
@@ -31,10 +32,10 @@ export class CognitoStack extends Construct {
 
     this.userPoolClient = new cognito.UserPoolClient(
       this,
-      "KckAppUserPoolClient",
+      `${id}-user-pool-client`,
       {
         userPool: this.userPool,
-        userPoolClientName: "kck-app-client",
+        userPoolClientName: `${id}-app-client`,
         authFlows: {
           userPassword: true, // Enables standard username/password auth
         },
@@ -42,11 +43,11 @@ export class CognitoStack extends Construct {
     );
 
     // Output the resource IDs to use in your frontend configuration
-    new cdk.CfnOutput(this, "UserPoolId", {
+    new cdk.CfnOutput(this, `${id}-User-Pool-Id`, {
       value: this.userPool.userPoolId,
     });
 
-    new cdk.CfnOutput(this, "UserPoolClientId", {
+    new cdk.CfnOutput(this, `${id}-User-Pool-Client-Id`, {
       value: this.userPoolClient.userPoolClientId,
     });
   }

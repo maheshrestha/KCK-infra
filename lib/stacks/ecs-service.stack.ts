@@ -28,7 +28,7 @@ interface EcsServiceStackProps {
     | undefined;
 }
 
-export class EcsServiceStack extends Construct {
+export class EcsService extends Construct {
   public readonly ecsService: Ec2Service;
   public readonly ecrRepository: IRepository;
 
@@ -38,23 +38,23 @@ export class EcsServiceStack extends Construct {
 
     this.ecrRepository = Repository.fromRepositoryName(
       this,
-      "KckBackendEcrRepository",
-      `kck-backend-ecr-repo-${envName}`,
+      `${id}-Backend-Ecr-Repository`,
+      `${id}-backend-ecr-repo`,
     );
 
-    const logGroup = new LogGroup(this, "ApiLogs", {
-      retention: RetentionDays.THREE_DAYS,
+    const logGroup = new LogGroup(this, `${id}-Api-Logs`, {
+      retention: RetentionDays.ONE_DAY,
       removalPolicy: RemovalPolicy.RETAIN,
     });
 
     const jwtSecretParam = StringParameter.fromStringParameterName(
       this,
-      "JwtSecretParam",
-      `/kck/jwt-secret-${envName}`,
+      `${id}-Jwt-Secret-Param`,
+      `/kck/${envName}/jwt-secret`,
     );
 
     // An ECS task definition that describes how containers will run on your EC2 instance.
-    const taskDef = new Ec2TaskDefinition(this, "TaskDef", {
+    const taskDef = new Ec2TaskDefinition(this, `${id}-Task-Def`, {
       networkMode: NetworkMode.BRIDGE,
     });
 
@@ -64,7 +64,7 @@ export class EcsServiceStack extends Construct {
     //   host: { sourcePath: "/opt/caddy-data" },
     // });
 
-    taskDef.addContainer("kck-backend-api", {
+    taskDef.addContainer(`${id}-kck-api`, {
       image: ContainerImage.fromEcrRepository(this.ecrRepository),
       memoryLimitMiB: 768, // t4g.small has 2 GiB total; leave room for the OS + ECS agent
       essential: true,
@@ -89,8 +89,8 @@ export class EcsServiceStack extends Construct {
     // ------------------------------------------------------------------
 
     // Create an ECS service to manage the lifetime of the application task.
-    this.ecsService = new Ec2Service(this, "kckBackendEcsService", {
-      serviceName: `kck-backend-ecs-service-${envName}`,
+    this.ecsService = new Ec2Service(this, `${id}-Backend-Ecs-Service`, {
+      serviceName: `${id}-backend-ecs-service`,
       // Specify the ECS cluster where the service should run.
       cluster,
 

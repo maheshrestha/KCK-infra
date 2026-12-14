@@ -2,12 +2,12 @@ import { Stack, StackProps } from "aws-cdk-lib";
 import { Construct } from "constructs";
 import { Vpc, SubnetType } from "aws-cdk-lib/aws-ec2";
 
-export class NetworkStack extends Construct {
+export class Network extends Construct {
   public readonly vpc: Vpc;
 
   constructor(scope: Construct, id: string, props?: StackProps) {
     super(scope, id);
-    this.vpc = new Vpc(this, "Vpc", {
+    this.vpc = new Vpc(this, `${id}-Vpc`, {
       maxAzs: 2,
       natGateways: 0, // the big cost saver
       subnetConfiguration: [

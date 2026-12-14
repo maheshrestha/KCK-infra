@@ -16,29 +16,29 @@ import {
 } from "aws-cdk-lib/aws-ecs";
 import { Construct } from "constructs";
 
-interface EcsClusterStackProps {
+interface EcsClusterProps {
   vpc: Vpc;
   envName: string;
 }
 
-export class EcsClusterStack extends Construct {
+export class EcsCluster extends Construct {
   public readonly cluster: Cluster;
   public readonly autoScalingGroup: AutoScalingGroup;
   public readonly capacityProvider: AsgCapacityProvider;
 
-  constructor(scope: Construct, id: string, props: EcsClusterStackProps) {
+  constructor(scope: Construct, id: string, props: EcsClusterProps) {
     super(scope, id);
     const { vpc, envName } = props;
 
     // Create an ECS cluster in the provided VPC
-    this.cluster = new Cluster(this, "KckBackendEcsCluster", {
+    this.cluster = new Cluster(this, `${id}-EcsCluster`, {
       vpc,
-      clusterName: "kck-backend-ecs-cluster",
+      clusterName: `${id}-ecs-cluster`,
     });
 
     this.autoScalingGroup = new AutoScalingGroup(
       this,
-      "KckBackendAutoScalingGroup",
+      `${id}-Auto-Scaling-Group`,
       {
         vpc,
         vpcSubnets: { subnetType: SubnetType.PUBLIC },
@@ -73,7 +73,7 @@ export class EcsClusterStack extends Construct {
 
     this.capacityProvider = new AsgCapacityProvider(
       this,
-      "KckBackendAsgCapacityProvider",
+      `${id}-Asg-Capacity-Provider`,
       {
         autoScalingGroup: this.autoScalingGroup,
         enableManagedTerminationProtection: false,

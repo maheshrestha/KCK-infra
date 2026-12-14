@@ -16,19 +16,20 @@ import {
 } from "aws-cdk-lib/aws-rds";
 import { Construct } from "constructs";
 
-interface DatabaseStackProps {
+interface DatabaseProps {
   vpc: Vpc;
   ags: AutoScalingGroup;
+  envName: string;
 }
 
-export class DatabaseStack extends Construct {
+export class Database extends Construct {
   public readonly db: DatabaseInstance;
-  constructor(scope: Construct, id: string, props: DatabaseStackProps) {
+  constructor(scope: Construct, id: string, props: DatabaseProps) {
     super(scope, id);
-    const { vpc, ags } = props;
+    const { vpc, ags, envName } = props;
 
     // Create a managed Amazon RDS database instance.
-    this.db = new DatabaseInstance(this, "Db", {
+    this.db = new DatabaseInstance(this, `${id}-Db-Instance`, {
       // Use PostgreSQL as the database engine.
       engine: DatabaseInstanceEngine.postgres({
         // Specify PostgreSQL major version 16.
@@ -49,11 +50,11 @@ export class DatabaseStack extends Construct {
       },
 
       // Create the initial PostgreSQL database with this name.
-      databaseName: "kitchen_coordination",
+      databaseName: `${envName}-kitchen_coordination`,
 
       // Generate a random master password and store the credentials
       // in AWS Secrets Manager under a managed secret.
-      credentials: Credentials.fromGeneratedSecret("kck_admin"), // Secrets Manager (~$0.40/mo)
+      credentials: Credentials.fromGeneratedSecret(`${id}-admin`), // Secrets Manager (~$0.40/mo)
 
       // Allocate 20 GiB of database storage initially.
       allocatedStorage: 20,
