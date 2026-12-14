@@ -38,7 +38,7 @@ export class KckInfraStack extends cdk.Stack {
       .unsafeUnwrap();
     const dbInstanceEndpointAddress = dbStack.db.dbInstanceEndpointAddress;
     const dbInstanceEndpointPort = dbStack.db.dbInstanceEndpointPort;
-    const ecsService = new EcsService(this, `${id}-EcsServiceStack`, {
+    const ecsService = new EcsService(this, id, {
       db: dbStack.db,
       envName,
       cluster: clusterStack.cluster,
