@@ -50,7 +50,7 @@ export class Database extends Construct {
       },
 
       // Create the initial PostgreSQL database with this name.
-      databaseName: `${envName}-kitchen_coordination`,
+      databaseName: `${envName}_kitchen_coordination`,
 
       // Generate a random master password and store the credentials
       // in AWS Secrets Manager under a managed secret.
