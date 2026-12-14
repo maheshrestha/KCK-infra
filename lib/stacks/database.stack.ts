@@ -54,7 +54,9 @@ export class Database extends Construct {
 
       // Generate a random master password and store the credentials
       // in AWS Secrets Manager under a managed secret.
-      credentials: Credentials.fromGeneratedSecret(`${id}-admin`), // Secrets Manager (~$0.40/mo)
+      credentials: Credentials.fromGeneratedSecret(
+        `${id}-admin`.replace(/[^a-zA-Z0-9_]/g, "_"),
+      ), // Secrets Manager (~$0.40/mo)
 
       // Allocate 20 GiB of database storage initially.
       allocatedStorage: 20,
