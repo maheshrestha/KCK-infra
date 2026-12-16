@@ -12,12 +12,10 @@ import {
   Secret,
 } from "aws-cdk-lib/aws-ecs";
 import { LogGroup, RetentionDays } from "aws-cdk-lib/aws-logs";
-import { DatabaseInstance } from "aws-cdk-lib/aws-rds";
 import { StringParameter } from "aws-cdk-lib/aws-ssm";
 import { Construct } from "constructs";
 
 interface EcsServiceStackProps {
-  db: DatabaseInstance;
   envName: string;
   cluster: Cluster;
   AsgCapacityProvider: AsgCapacityProvider;
@@ -34,7 +32,7 @@ export class EcsService extends Construct {
 
   constructor(scope: Construct, id: string, props: EcsServiceStackProps) {
     super(scope, id);
-    const { db, envName, cluster, AsgCapacityProvider, environment } = props;
+    const { envName, cluster, AsgCapacityProvider, environment } = props;
 
     this.ecrRepository = Repository.fromRepositoryName(
       this,
@@ -91,6 +89,7 @@ export class EcsService extends Construct {
     // Create an ECS service to manage the lifetime of the application task.
     this.ecsService = new Ec2Service(this, `${id}-Backend-Ecs-Service`, {
       serviceName: `${id}-backend-ecs-service`,
+
       // Specify the ECS cluster where the service should run.
       cluster,
 

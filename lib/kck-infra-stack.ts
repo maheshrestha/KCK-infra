@@ -1,35 +1,41 @@
 import * as cdk from "aws-cdk-lib/core";
 import { Construct } from "constructs";
-import { Cognito } from "./stacks/cognito.stack";
-import { Network } from "./stacks/network.stack";
-import { EcsCluster } from "./stacks/ecs-cluster.stack";
-import { Database } from "./stacks/database.stack";
-import { EcsService } from "./stacks/ecs-service.stack";
-interface BackendInfraStackProps extends cdk.StackProps {
+import { Cognito } from "./constructs/cognito.construct";
+import { Network } from "./constructs/network.construct";
+import { EcsCluster } from "./constructs/ecs-cluster.construct";
+import { Database } from "./constructs/database.construct";
+import { EcsService } from "./constructs/ecs-service.construct";
+interface BackendInfraStackProps {
   envName: string;
+  stackName: string;
+  description: string;
 }
 export class KckInfraStack extends cdk.Stack {
-  constructor(scope: Construct, id: string, props?: BackendInfraStackProps) {
+  constructor(scope: Construct, id: string, props: BackendInfraStackProps) {
     super(scope, id, props);
 
-    const envName = props?.envName || "dev";
+    const envName = props.envName;
+    const stackName = props.stackName;
 
-    // 1. Create the Cognito User Pool
-    const cognitoStack = new Cognito(this, `${id}-Cognito`);
-
-    const vpcStack = new Network(this, `${id}-Network`);
-
-    const clusterStack = new EcsCluster(this, `${id}-Ecs-Cluster`, {
-      vpc: vpcStack.vpc,
-      envName,
+    const cognitoStack = new Cognito(this, `${stackName}-Cognito`, {
+      stackName,
     });
 
-    const dbStack = new Database(this, `${id}-Database`, {
+    const vpcStack = new Network(this, `${stackName}-Network`, {
+      stackName,
+    });
+
+    const clusterStack = new EcsCluster(this, `${stackName}-Ecs-Cluster`, {
+      vpc: vpcStack.vpc,
+      stackName,
+    });
+
+    const dbStack = new Database(this, `${stackName}-Database`, {
       vpc: vpcStack.vpc,
       ags: clusterStack.autoScalingGroup,
       envName,
+      stackName,
     });
-
     const dbUsername = dbStack.db
       .secret!.secretValueFromJson("username")
       .unsafeUnwrap();
@@ -40,7 +46,6 @@ export class KckInfraStack extends cdk.Stack {
     const dbInstanceEndpointPort = dbStack.db.dbInstanceEndpointPort;
 
     const ecsService = new EcsService(this, id, {
-      db: dbStack.db,
       envName,
       cluster: clusterStack.cluster,
       AsgCapacityProvider: clusterStack.capacityProvider,
@@ -54,18 +59,18 @@ export class KckInfraStack extends cdk.Stack {
       },
     });
 
-    new cdk.CfnOutput(this, `${id}-Ecs-Service-Name`, {
+    new cdk.CfnOutput(this, `${stackName}-Ecs-Service-Name`, {
       value: ecsService.ecsService.serviceName,
     });
-    new cdk.CfnOutput(this, `${id}-Ecr-Repo-Uri`, {
+    new cdk.CfnOutput(this, `${stackName}-Ecr-Repo-Uri`, {
       value: ecsService.ecrRepository.repositoryUri,
     });
 
-    new cdk.CfnOutput(this, `${id}-Db-Endpoint`, {
+    new cdk.CfnOutput(this, `${stackName}-Db-Endpoint`, {
       value: dbStack.db.dbInstanceEndpointAddress,
     });
 
-    new cdk.CfnOutput(this, `${id}-Ecs-Cluster-Name`, {
+    new cdk.CfnOutput(this, `${stackName}-Ecs-Cluster-Name`, {
       value: clusterStack.cluster.clusterName,
     });
   }

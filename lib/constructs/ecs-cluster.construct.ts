@@ -1,24 +1,20 @@
-import { Stack } from "aws-cdk-lib";
 import {
   AutoScalingGroup,
   BlockDeviceVolume,
   EbsDeviceVolumeType,
 } from "aws-cdk-lib/aws-autoscaling";
 import { InstanceType, Port, SubnetType, Vpc } from "aws-cdk-lib/aws-ec2";
-import { Repository } from "aws-cdk-lib/aws-ecr";
 import {
   AmiHardwareType,
   AsgCapacityProvider,
   Cluster,
-  Ec2TaskDefinition,
   EcsOptimizedImage,
-  NetworkMode,
 } from "aws-cdk-lib/aws-ecs";
 import { Construct } from "constructs";
 
 interface EcsClusterProps {
   vpc: Vpc;
-  envName: string;
+  stackName: string;
 }
 
 export class EcsCluster extends Construct {
@@ -28,27 +24,26 @@ export class EcsCluster extends Construct {
 
   constructor(scope: Construct, id: string, props: EcsClusterProps) {
     super(scope, id);
-    const { vpc, envName } = props;
+    const { vpc, stackName } = props;
 
     // Create an ECS cluster in the provided VPC
-    this.cluster = new Cluster(this, `${id}-EcsCluster`, {
+    this.cluster = new Cluster(this, `${stackName}-EcsCluster`, {
       vpc,
-      clusterName: `${id}-ecs-cluster`,
+      clusterName: `${stackName}-ecs-cluster`,
     });
 
     this.autoScalingGroup = new AutoScalingGroup(
       this,
-      `${id}-Auto-Scaling-Group`,
+      `${stackName}-Auto-Scaling-Group`,
       {
         vpc,
+        autoScalingGroupName: `${stackName}-Auto-Scaling-Group`,
         vpcSubnets: { subnetType: SubnetType.PUBLIC },
         ssmSessionPermissions: true, // shell access via SSM, so SSH stays closed
-        instanceType: new InstanceType("t3.micro"),
+        instanceType: new InstanceType("t4g.small"),
         minCapacity: 1,
         maxCapacity: 1,
-        machineImage: EcsOptimizedImage.amazonLinux2023(
-          AmiHardwareType.STANDARD,
-        ),
+        machineImage: EcsOptimizedImage.amazonLinux2023(AmiHardwareType.ARM),
         // Configure the root EBS(Elastic Block Store) volume
         blockDevices: [
           {
@@ -73,10 +68,11 @@ export class EcsCluster extends Construct {
 
     this.capacityProvider = new AsgCapacityProvider(
       this,
-      `${id}-Asg-Capacity-Provider`,
+      `${stackName}-Asg-Capacity-Provider`,
       {
         autoScalingGroup: this.autoScalingGroup,
         enableManagedTerminationProtection: false,
+        capacityProviderName: `${stackName}-Asg-Capacity-Provider`,
       },
     );
 

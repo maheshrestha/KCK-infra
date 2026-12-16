@@ -1,4 +1,4 @@
-import { Duration, RemovalPolicy, Stack } from "aws-cdk-lib";
+import { Duration, RemovalPolicy } from "aws-cdk-lib";
 import { AutoScalingGroup } from "aws-cdk-lib/aws-autoscaling";
 import {
   InstanceClass,
@@ -20,6 +20,7 @@ interface DatabaseProps {
   vpc: Vpc;
   ags: AutoScalingGroup;
   envName: string;
+  stackName: string;
 }
 
 export class Database extends Construct {
@@ -28,11 +29,11 @@ export class Database extends Construct {
 
   constructor(scope: Construct, id: string, props: DatabaseProps) {
     super(scope, id);
-    const { vpc, ags, envName } = props;
+    const { vpc, ags, envName, stackName } = props;
     this.databaseName = `${envName}_kitchen_coordination`;
 
     // Create a managed Amazon RDS database instance.
-    this.db = new DatabaseInstance(this, `${id}-Db-Instance`, {
+    this.db = new DatabaseInstance(this, `${stackName}-Db-Instance`, {
       // Use PostgreSQL as the database engine.
       engine: DatabaseInstanceEngine.postgres({
         // Specify PostgreSQL major version 16.
